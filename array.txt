@@ -1,0 +1,126 @@
+#include <iostream>
+#include <array>
+
+
+void afficher_grille(const std::array<std::array<bool, 5>, 5>& grille) {
+    std::cout << "Grille :\n";
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            if (grille[i][j]==false) {
+                std::cout << ".";
+            }
+            else {
+                std::cout<< "#";
+            }
+        }
+        std::cout << '\n';
+    }
+}
+
+int main()
+{
+    std::array<std::array<bool,5>,5> grille{};
+
+    grille[1][2] = true;
+    grille[2][2] = true;
+    grille[3][2] = true;
+
+    afficher_grille(grille);
+
+    std::cout << "Quel case voulez vous rendre vivante ? \n";
+    int colonne, ligne;
+
+    do {
+        std::cout <<"ligne : ";
+        std::cin >> ligne;
+    }while (ligne < 0 || ligne > 4);
+
+    do {
+        std::cout <<"colonne : ";
+        std::cin >> colonne;
+    }while (colonne < 0 || colonne > 4);
+
+    grille[ligne][colonne] = true;
+
+    afficher_grille(grille);
+
+    return 0;
+}
+
+
+
+===========================
+Fonction par moi
+==========================
+
+int compter_voisines(
+    const std::vector<std::vector<bool>>& grille,
+    int ligne,
+    int colonne
+) {
+    int compteur = 0;
+
+    for (int di = -1; di <= 1; di++) {
+        for (int dj = -1; dj <= 1; dj++) {
+
+            // 1. Ignorer la cellule elle-même
+            if (di==0 &&dj==0) {
+                continue;
+            }
+            int ni = ligne + di;
+            int nj = colonne + dj;
+
+            // 2. Vérifier que ni et nj sont dans les limites
+            if (ni < 0 || ni >= static_cast<int>(grille.size())) {
+                continue;
+            }
+            if (nj < 0 || nj >= static_cast<int>(grille.size())) {
+                continue;
+            }
+
+            // 3. Si la voisine est vivante, augmenter compteur
+            if (grille[ni][nj]) {
+                compteur++;
+            }
+
+        }
+    }
+
+    return compteur;
+}
+
+std::vector<std::vector<bool>> prochaine_generation(
+    const std::vector<std::vector<bool>>& grille
+) {
+
+    if (grille.empty()) {
+        return {};
+    }
+    int lignes = grille.size();
+    int colonnes = grille[0].size();
+    int voisines;
+    bool vivante;
+
+    // 1. Créer nouvelle_grille, initialisée à false
+    std::vector<std::vector<bool>> nouvelle_grille(
+        lignes,
+    std::vector<bool>(colonnes, false)
+    );
+
+    // 2. Parcourir chaque cellule
+    for (int i = 0; i < lignes; i++) {
+        for (int j = 0; j < colonnes; j++) {
+            // 3. Compter ses voisines vivantes
+            voisines=compter_voisines(grille,i,j);
+            vivante=grille[i][j];
+            // 4. Appliquer les règles de Conway
+            if ((vivante&&(voisines==2||voisines==3))||(!vivante&&voisines==3)) {
+                nouvelle_grille[i][j]=true;
+            }
+        }
+    }
+
+    // 5. Retourner nouvelle_grille
+    return nouvelle_grille;
+}
+
